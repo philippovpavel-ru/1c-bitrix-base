@@ -1,10 +1,10 @@
 <?php
+use Bitrix\Main\UI\Extension;
+
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true)
 {
     die();
 }
-
-use Bitrix\Main\UI\Extension;
 
 /**
  * @var array|false $templateData

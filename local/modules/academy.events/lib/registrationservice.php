@@ -13,6 +13,11 @@ class RegistrationService
 {
     public function register(int $eventId, int $userId, string $email, array $participantNames): Result
     {
+        if (count($participantNames) === 0)
+        {
+            return (new Result())->addError(new Error('Укажите хотя бы одного участника'));
+        }
+
         $connection = Application::getConnection();
         $lockName = 'academy_events_registration_' . $eventId;
 
@@ -32,6 +37,19 @@ class RegistrationService
             if (!$event)
             {
                 return (new Result())->addError(new Error('Мероприятие не найдено'));
+            }
+
+            $existing = RegistrationTable::query()
+                ->setSelect(['ID'])
+                ->where('EVENT_ID', $eventId)
+                ->where('USER_ID', $userId)
+                ->where('STATUS', '<>', RegistrationTable::STATUS_CANCELLED)
+                ->fetch()
+            ;
+
+            if ($existing)
+            {
+                return (new Result())->addError(new Error('Вы уже записаны на это мероприятие'));
             }
 
             $taken = (int)$connection->queryScalar(new SqlExpression(
