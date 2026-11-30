@@ -97,4 +97,30 @@ class RegistrationService
             $connection->unlock($lockName);
         }
     }
+
+    public function getFreeSeats(int $eventId): int
+    {
+        $connection = Application::getConnection();
+
+        $event = ElementEventsTable::query()
+            ->setSelect(['SEATS_LIMIT'])
+            ->where('ID', $eventId)
+            ->where('ACTIVE', true)
+            ->fetchObject()
+        ;
+
+        if (!$event)
+        {
+            return 0;
+        }
+
+        $taken = (int)$connection->queryScalar(new SqlExpression(
+            'SELECT SUM(SEATS) FROM ?# WHERE EVENT_ID = ?i AND STATUS <> ?s',
+            RegistrationTable::getTableName(),
+            $eventId,
+            RegistrationTable::STATUS_CANCELLED
+        ));
+
+        return max((int)$event->get('SEATS_LIMIT')?->getValue() - $taken, 0);
+    }
 }
