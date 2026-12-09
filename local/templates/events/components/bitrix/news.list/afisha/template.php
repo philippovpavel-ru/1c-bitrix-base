@@ -25,13 +25,13 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true)
         ?>
         <article class="events-list__item" id="<?= $this->GetEditAreaId($item['ID']) ?>">
             <h2 class="events-list__title">
-                <a href="<?= $item['DETAIL_PAGE_URL'] ?>"><?= $item['NAME'] ?></a>
+                <a href="<?= HtmlFilter::encode((string)$item['DETAIL_PAGE_URL']) ?>"><?= HtmlFilter::encode((string)$item['NAME']) ?></a>
             </h2>
             <?php if ($item['EVENT_DATE_TEXT'] !== ''): ?>
                 <p class="events-list__date"><?= HtmlFilter::encode($item['EVENT_DATE_TEXT']) ?></p>
             <?php endif; ?>
             <?php if (isset($item['DISPLAY_PROPERTIES']['FORMAT'])): ?>
-                <p class="events-list__format"><?= $item['DISPLAY_PROPERTIES']['FORMAT']['DISPLAY_VALUE'] ?></p>
+                <p class="events-list__format"><?= HtmlFilter::encode((string)$item['DISPLAY_PROPERTIES']['FORMAT']['DISPLAY_VALUE']) ?></p>
             <?php endif; ?>
             <div class="events-list__preview"><?= $item['PREVIEW_TEXT'] ?></div>
         </article>

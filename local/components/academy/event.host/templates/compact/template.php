@@ -14,5 +14,5 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true)
  */
 ?>
 <span id="host-<?= (int)$arParams['USER_ID'] ?>">
-    <?= HtmlFilter::encode($arResult['NAME']) ?></div>
+    <?= HtmlFilter::encode($arResult['NAME']) ?>
 </span>
