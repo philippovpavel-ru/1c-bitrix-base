@@ -34,6 +34,26 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true)
                 <p class="events-list__format"><?= HtmlFilter::encode((string)$item['DISPLAY_PROPERTIES']['FORMAT']['DISPLAY_VALUE']) ?></p>
             <?php endif; ?>
             <div class="events-list__preview"><?= $item['PREVIEW_TEXT'] ?></div>
+            <?php if (isset($item['FREE_SEATS'])): ?>
+                <?php
+                $freeSeats = (int)$item['FREE_SEATS'];
+                $seatsClass = 'events-list__seats';
+                if ($freeSeats <= 0)
+                {
+                    $seatsClass .= ' events-list__seats--none';
+                    $seatsText = Loc::getMessage('EVENTS_LIST_SEATS_NONE');
+                }
+                else
+                {
+                    $seatsText = Loc::getMessage('EVENTS_LIST_SEATS', ['#SEATS#' => $freeSeats]);
+                    if ($freeSeats <= 3)
+                    {
+                        $seatsClass .= ' events-list__seats--low';
+                    }
+                }
+                ?>
+                <p class="<?= $seatsClass ?>"><?= HtmlFilter::encode($seatsText) ?></p>
+            <?php endif; ?>
         </article>
     <?php endforeach; ?>
 
