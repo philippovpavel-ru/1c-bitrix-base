@@ -1,5 +1,6 @@
 <?php
 
+use Academy\Events\Access;
 use Academy\Events\RegistrationTable;
 use Bitrix\Main\Application;
 use Bitrix\Main\Context;
@@ -13,9 +14,9 @@ $APPLICATION->SetTitle('Отчет по заявкам');
 
 Loader::requireModule('academy.events');
 
-if (!CurrentUser::get()->isAdmin())
+if (!Access::isOrganizer(CurrentUser::get()))
 {
-    echo '<p>Отчет доступен только администратору</p>';
+    echo '<p>Отчет доступен только организаторам</p>';
     require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/footer.php';
 
     return;

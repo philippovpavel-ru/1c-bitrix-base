@@ -1,5 +1,6 @@
 <?php
 
+use Academy\Events\RegistrationTable;
 use Bitrix\Main\Text\HtmlFilter;
 
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true)
@@ -12,7 +13,9 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true)
  * @var CMain $APPLICATION
  */
 ?>
-<?php if (!$arResult['AUTHORIZED']): ?>
+<?php if ($arResult['ACCESS_DENIED']): ?>
+    <p>Недостаточно прав</p>
+<?php elseif (!$arResult['AUTHORIZED']): ?>
     <p>Войдите, чтобы увидеть заявки</p>
 <?php elseif (empty($arResult['STATS'])): ?>
     <p>Заявок пока нет</p>
@@ -24,13 +27,15 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true)
     </div>
     <?php foreach ($arResult['REGISTRATIONS'] as $registration): ?>
         <?php
+        $registrationId = (int)$registration->getId();
+        $status = (string)$registration->getStatus();
         $eventId = (int)$registration->getEventId();
         $venue = $arResult['VENUES'][$eventId] ?? null;
         ?>
-        <div class="academy-registration">
+        <div class="academy-registration" data-registration-id="<?= $registrationId ?>">
             <p>
-                Заявка № <?= (int)$registration->getId() ?> - <?= HtmlFilter::encode($registration->getEvent()->getName()) ?>
-                <span class="events-status events-status--<?= HtmlFilter::encode(strtolower($registration->getStatus())) ?>"><?= HtmlFilter::encode($registration->getStatus()) ?></span>
+                Заявка № <?= $registrationId ?> - <?= HtmlFilter::encode($registration->getEvent()->getName()) ?>
+                <span class="events-status events-status--<?= HtmlFilter::encode(strtolower($status)) ?>" data-role="status"><?= HtmlFilter::encode($status) ?></span>
             </p>
             <?php if ($venue !== null): ?>
                 <p>Площадка: <?= HtmlFilter::encode((string)$venue['UF_NAME']) ?><?php if ((int)$venue['UF_CAPACITY'] > 0): ?>, <?= (int)$venue['UF_CAPACITY'] ?> мест<?php endif; ?></p>
@@ -45,6 +50,13 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true)
                     <?= HtmlFilter::encode($masterclass->getTitle()) ?><br>
                 <?php endforeach; ?>
             </p>
+            <button
+                class="academy-registration__cancel"
+                type="button"
+                data-registration-id="<?= $registrationId ?>"
+                <?= $status === RegistrationTable::STATUS_CANCELLED ? 'disabled' : '' ?>
+            >Отменить</button>
+            <p class="academy-registration__message" role="status" aria-live="polite"></p>
         </div>
     <?php endforeach; ?>
     <?php
@@ -54,3 +66,56 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true)
     ]);
     ?>
 <?php endif; ?>
+<script>
+(function () {
+    if (typeof BX === 'undefined')
+    {
+        return;
+    }
+
+    document.querySelectorAll('.academy-registration__cancel').forEach(function (button) {
+        if (button.dataset.cancelBound === 'Y')
+        {
+            return;
+        }
+        button.dataset.cancelBound = 'Y';
+
+        button.addEventListener('click', function () {
+            if (button.disabled)
+            {
+                return;
+            }
+
+            const card = button.closest('.academy-registration');
+            const status = card.querySelector('[data-role="status"]');
+            const message = card.querySelector('.academy-registration__message');
+
+            button.disabled = true;
+            message.classList.remove('academy-registration__message--error');
+            message.textContent = 'Отменяем...';
+
+            BX.ajax.runAction('academy:events.Registration.cancel', {
+                data: {
+                    id: parseInt(button.dataset.registrationId, 10),
+                },
+            }).then(
+                function (response) {
+                    const newStatus = response.data.status;
+                    status.textContent = newStatus;
+                    status.className = 'events-status events-status--' + newStatus.toLowerCase();
+                    message.textContent = 'Новый статус: ' + newStatus;
+                },
+                function (response) {
+                    message.classList.add('academy-registration__message--error');
+                    message.textContent = response.errors
+                        .map(function (error) {
+                            return error.message;
+                        })
+                        .join(', ');
+                    button.disabled = false;
+                }
+            );
+        });
+    });
+})();
+</script>

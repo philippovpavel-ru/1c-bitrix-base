@@ -57,6 +57,25 @@
     background: var(--events-bg, #F5F6F8);
 }
 
+.academy-registration button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.academy-registration__message {
+    margin: 0;
+    font-size: 14px;
+    color: var(--events-text-muted, #6B7280);
+}
+
+.academy-registration__message:empty {
+    display: none;
+}
+
+.academy-registration__message--error {
+    color: #B42318;
+}
+
 .academy-registration-stats {
     display: flex;
     flex-wrap: wrap;

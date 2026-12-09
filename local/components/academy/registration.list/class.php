@@ -1,5 +1,6 @@
 <?php
 
+use Academy\Events\Access;
 use Academy\Events\RegistrationTable;
 use Bitrix\Main\Engine\CurrentUser;
 use Bitrix\Main\Loader;
@@ -21,14 +22,35 @@ class AcademyRegistrationListComponent extends CBitrixComponent
             return;
         }
 
-        $userId = (int)CurrentUser::get()->getId();
+        $user = CurrentUser::get();
+        $userId = (int)$user->getId();
+        $mode = ($this->arParams['MODE'] ?? 'my') === 'all' ? 'all' : 'my';
+
+        $this->arResult['MODE'] = $mode;
         $this->arResult['AUTHORIZED'] = $userId > 0;
+        $this->arResult['ACCESS_DENIED'] = false;
 
-        if ($userId > 0)
+        $filter = null;
+
+        if ($mode === 'all')
         {
-            // Get registrations for the current user
+            // Права проверяем до выборки: без прав заявки не выбираются
+            if (Access::isOrganizer($user))
+            {
+                $filter = [];
+            }
+            else
+            {
+                $this->arResult['ACCESS_DENIED'] = true;
+            }
+        }
+        elseif ($userId > 0)
+        {
             $filter = ['=USER_ID' => $userId];
+        }
 
+        if ($filter !== null)
+        {
             // Pagination
             $navigation = new PageNavigation('registrations');
             $navigation
@@ -96,7 +118,7 @@ class AcademyRegistrationListComponent extends CBitrixComponent
                 }
             }
 
-            // Get statistics for the current user
+            // Get statistics for the current filter
             $stats = RegistrationTable::query()
                 ->setSelect([
                     'STATUS',
