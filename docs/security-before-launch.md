@@ -26,7 +26,8 @@
 - `local/components/academy/event.host/templates/compact/template.php` и
   `local/modules/academy.events/install/components/academy/event.host/templates/compact/template.php`:
   исправлен незакрытый `</div>` (теперь `</span>`).
-- Удалён `events/registration-test.php`: служебная страница выполняла запись заявок при обычном GET-запросе.
+- `events/registration-test.php` закрыт проверкой прав администратора: страница оставлена для следующих уроков,
+  но больше не выполняет запись заявок для обычных посетителей.
 
 ## Проактивный фильтр и сканер
 
@@ -52,7 +53,7 @@
 - [ ] Выполнить внешнее сканирование на публичном домене (сейчас localhost в приватной сети).
 - [x] Обработчик `OnBeforeMailSend` в `local/php_interface/init.php` переведён на запись
       в `BX_TEMPORARY_FILES_DIRECTORY` / `sys_get_temp_dir()`; старый `bitrix/modules/mail.log` удалён.
-- [x] Удалён `events/registration-test.php`.
+- [x] `events/registration-test.php` закрыт проверкой прав администратора.
 
 ## Как повторить проверку кода
 
