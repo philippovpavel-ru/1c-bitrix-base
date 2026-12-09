@@ -18,6 +18,7 @@ use Bitrix\Highloadblock\HighloadBlockLangTable;
 use Bitrix\Main\EventManager;
 use Academy\Events\EventHandler\RegistrationHandler;
 use Academy\Events\EventHandler\UserHandler;
+use Bitrix\Main\GroupTable;
 
 Loc::loadMessages(__FILE__);
 
@@ -107,6 +108,8 @@ class academy_events extends CModule
             'N',
             86400
         );
+
+        $this->installOrganizersGroup();
 
         return true;
     }
@@ -422,5 +425,28 @@ class academy_events extends CModule
         }
 
         return true;
+    }
+
+    private function installOrganizersGroup(): void
+    {
+        $exists = GroupTable::getList([
+            'select' => ['ID'],
+            'filter' => ['=STRING_ID' => 'ACADEMY_EVENTS_ORGANIZERS'],
+        ])->fetch();
+        if ($exists)
+        {
+            return;
+        }
+
+        $group = new CGroup();
+        $groupId = $group->Add([
+            'ACTIVE' => 'Y',
+            'NAME' => 'Организаторы мероприятий',
+            'STRING_ID' => 'ACADEMY_EVENTS_ORGANIZERS',
+        ]);
+        if (!$groupId)
+        {
+            throw new SystemException($group->LAST_ERROR);
+        }
     }
 }
