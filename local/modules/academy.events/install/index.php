@@ -18,6 +18,7 @@ use Bitrix\Highloadblock\HighloadBlockLangTable;
 use Bitrix\Main\EventManager;
 use Academy\Events\EventHandler\RegistrationHandler;
 use Academy\Events\EventHandler\UserHandler;
+use Academy\Events\EventHandler\VenueHandler;
 use Bitrix\Main\GroupTable;
 
 Loc::loadMessages(__FILE__);
@@ -102,6 +103,17 @@ class academy_events extends CModule
             'onUserDelete'
         );
 
+        foreach (['OnAfterAdd', 'OnAfterUpdate', 'OnAfterDelete'] as $eventType)
+        {
+            EventManager::getInstance()->registerEventHandler(
+                '',
+                'AcademyEventsVenue' . $eventType,
+                $this->MODULE_ID,
+                VenueHandler::class,
+                'clearCache'
+            );
+        }
+
         CAgent::AddAgent(
             '\Academy\Events\Agent\ReminderAgent::run();',
             $this->MODULE_ID,
@@ -151,6 +163,17 @@ class academy_events extends CModule
             UserHandler::class,
             'onUserDelete'
         );
+
+        foreach (['OnAfterAdd', 'OnAfterUpdate', 'OnAfterDelete'] as $eventType)
+        {
+            EventManager::getInstance()->unRegisterEventHandler(
+                '',
+                'AcademyEventsVenue' . $eventType,
+                $this->MODULE_ID,
+                VenueHandler::class,
+                'clearCache'
+            );
+        }
 
         return true;
     }

@@ -2,6 +2,7 @@
 
 namespace Academy\Events;
 
+use Bitrix\Main\Application;
 use Bitrix\Main\Localization\Loc;
 use Bitrix\Main\ORM\Data\DataManager;
 use Bitrix\Main\ORM\Fields\DatetimeField;
@@ -59,6 +60,26 @@ class RegistrationTable extends DataManager
         }
 
         return $result;
+    }
+
+    public static function onAfterAdd(Event $event): void
+    {
+        static::clearRegistrationsCache();
+    }
+
+    public static function onAfterUpdate(Event $event): void
+    {
+        static::clearRegistrationsCache();
+    }
+
+    public static function onAfterDelete(Event $event): void
+    {
+        static::clearRegistrationsCache();
+    }
+
+    private static function clearRegistrationsCache(): void
+    {
+        Application::getInstance()->getTaggedCache()->clearByTag('academy_events_registrations');
     }
 
     public static function getMap(): array

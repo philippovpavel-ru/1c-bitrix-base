@@ -2,6 +2,7 @@
 
 use Academy\Events\Access;
 use Academy\Events\RegistrationTable;
+use Bitrix\Main\Application;
 use Bitrix\Main\Engine\CurrentUser;
 use Bitrix\Main\Loader;
 use Bitrix\Main\ORM\Fields\ExpressionField;
@@ -68,38 +69,52 @@ class AcademyRegistrationListComponent extends CBitrixComponent
             ])->fetchCollection();
             $registrations->fill(['PARTICIPANTS', 'MASTERCLASSES']);
 
-            $venueCodes = [];
-            foreach ($registrations as $registration)
-            {
-                $venueCode = $registration->getEvent()?->get('VENUE')?->getValue();
-                if ($venueCode !== null && $venueCode !== '')
-                {
-                    $venueCodes[] = (string)$venueCode;
-                }
-            }
-            $venueCodes = array_values(array_unique($venueCodes));
-
             $venuesByCode = [];
-            if (!empty($venueCodes) && Loader::includeModule('highloadblock'))
+            $cache = Application::getInstance()->getCache();
+
+            if ($cache->initCache(86400, 'venues', '/academy.events/venues'))
             {
-                $block = HighloadBlockTable::getList([
-                    'select' => ['ID', 'NAME', 'TABLE_NAME'],
-                    'filter' => ['=NAME' => 'AcademyEventsVenue'],
-                ])->fetch();
+                $venuesByCode = (array)$cache->getVars();
+            }
+            elseif ($cache->startDataCache())
+            {
+                $venuesByCode = [];
 
-                if ($block)
+                if (Loader::includeModule('highloadblock'))
                 {
-                    $entity = HighloadBlockTable::compileEntity($block);
-                    $dataClass = $entity->getDataClass();
-                    $venues = $dataClass::query()
-                        ->setSelect(['ID', 'UF_NAME', 'UF_XML_ID', 'UF_CAPACITY'])
-                        ->whereIn('UF_XML_ID', $venueCodes)
-                        ->fetchAll();
+                    $block = HighloadBlockTable::getList([
+                        'select' => ['ID', 'NAME', 'TABLE_NAME'],
+                        'filter' => ['=NAME' => 'AcademyEventsVenue'],
+                    ])->fetch();
 
-                    foreach ($venues as $venue)
+                    if ($block)
                     {
-                        $venuesByCode[(string)$venue['UF_XML_ID']] = $venue;
+                        $taggedCache = Application::getInstance()->getTaggedCache();
+                        $taggedCache->startTagCache('/academy.events/venues');
+                        $taggedCache->registerTag('academy_events_venues');
+
+                        $entity = HighloadBlockTable::compileEntity($block);
+                        $dataClass = $entity->getDataClass();
+                        $venues = $dataClass::query()
+                            ->setSelect(['UF_XML_ID', 'UF_NAME', 'UF_CAPACITY'])
+                            ->fetchAll();
+
+                        foreach ($venues as $venue)
+                        {
+                            $venuesByCode[(string)$venue['UF_XML_ID']] = $venue;
+                        }
+
+                        $taggedCache->endTagCache();
+                        $cache->endDataCache($venuesByCode);
                     }
+                    else
+                    {
+                        $cache->abortDataCache();
+                    }
+                }
+                else
+                {
+                    $cache->abortDataCache();
                 }
             }
 
