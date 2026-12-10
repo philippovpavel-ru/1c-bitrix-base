@@ -199,6 +199,13 @@ class academy_events extends CModule
             true
         );
 
+        CopyDirFiles(
+            __DIR__ . '/js',
+            $_SERVER['DOCUMENT_ROOT'] . '/local/js',
+            true,
+            true
+        );
+
         return true;
     }
 
@@ -207,6 +214,7 @@ class academy_events extends CModule
     {
         Directory::deleteDirectory($_SERVER['DOCUMENT_ROOT'] . '/local/components/academy/event.host');
         Directory::deleteDirectory($_SERVER['DOCUMENT_ROOT'] . '/local/components/academy/registration.list');
+        Directory::deleteDirectory($_SERVER['DOCUMENT_ROOT'] . '/local/js/academy.events');
 
         return true;
     }
